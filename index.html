@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Two's Complacent — 25-Digit Sealed Box</title>
+  <style>
+    body {
+      background: #0d1117;
+      color: #c9d1d9;
+      font-family: 'Courier New', monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .calc-box {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 20px;
+      width: 600px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    }
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: #8b949e;
+      border-bottom: 1px solid #21262d;
+      padding-bottom: 8px;
+    }
+    .badge {
+      background: #21262d;
+      border: 1px solid #30363d;
+      padding: 3px 8px;
+      border-radius: 4px;
+      color: #58a6ff;
+      font-weight: bold;
+    }
+    .encoder-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .encoder-bar input {
+      flex: 1;
+      background: #010409;
+      border: 1px solid #30363d;
+      color: #c9d1d9;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+    .encoder-bar input:focus {
+      outline: 1px solid #58a6ff;
+    }
+    .ticker-display {
+      background: #010409;
+      border: 2px solid #30363d;
+      border-radius: 6px;
+      padding: 14px;
+      margin-bottom: 16px;
+      font-size: 1.05rem;
+      letter-spacing: 2px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 1.5em;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .digits {
+      white-space: pre;
+      font-variant-numeric: tabular-nums;
+    }
+    .sealed-pad { color: #484f58; }
+    .tag {
+      font-size: 0.72rem;
+      letter-spacing: 0;
+      color: #484f58;
+      min-width: 68px;
+      text-align: right;
+    }
+    .carry-row { color: #f0883e; font-size: 0.9rem; }
+    .sum-row   { color: #3fb950; font-weight: bold; }
+    .diff-row  { color: #ff7b72; font-weight: bold; }
+    .stack-row { color: #58a6ff; cursor: pointer; }
+    .stack-row.selected {
+      background: rgba(88, 166, 255, 0.12);
+      outline: 1px solid #58a6ff;
+    }
+    .sandwich-bar {
+      border-top: 1px solid #30363d;
+      border-bottom: 1px solid #30363d;
+      margin: 6px 0;
+      padding: 4px 0;
+    }
+    .ruler {
+      color: #6e7681;
+      font-size: 0.72rem;
+      margin-bottom: 4px;
+      user-select: none;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    button {
+      background: #21262d;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+      padding: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover { background: #30363d; }
+    .action { color: #79c0ff; }
+    .zero-btn { color: #ffa657; }
+    .eq { background: #238636; color: #fff; border-color: #2ea043; }
+    .eq:hover { background: #2ea043; }
+  </style>
+</head>
+<body>
+
+<div class="calc-box">
+  <div class="header-bar">
+    <div>BOX: <span class="badge">25 SEALED</span> &nbsp; ACTIVE: <span class="badge">15 INDICES</span></div>
+    <div>LINES: <strong id="lineCount">2</strong></div>
+  </div>
+
+  <!-- WORD SANITIZER & CIPHER ENCODER -->
+  <div class="encoder-bar">
+    <input type="text" id="wordInput" placeholder="Enter word (a-z only)..." maxlength="15">
+    <button class="action" onclick="encodeWordToActive(false)">LOAD</button>
+    <button class="action" onclick="encodeWordToActive(true)">CONTRACT</button>
+  </div>
+
+  <div class="ticker-display">
+    <div class="row ruler">
+      <span class="digits">[---15 INDICES--][10 SEAL]</span>
+      <span class="tag">25 BOX</span>
+    </div>
+
+    <div class="row carry-row">
+      <span class="digits" id="carryOut"></span>
+      <span class="tag">CARRY</span>
+    </div>
+    <div class="row sum-row">
+      <span class="digits" id="sumOut"></span>
+      <span class="tag">(+) TOP</span>
+    </div>
+
+    <div class="sandwich-bar" id="stackContainer"></div>
+
+    <div class="row diff-row">
+      <span class="digits" id="diffOut"></span>
+      <span class="tag">(-) BTM</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <button onclick="press('7')">7</button>
+    <button onclick="press('8')">8</button>
+    <button onclick="press('9')">9</button>
+    <button class="action" onclick="addLine()">+ LINE</button>
+
+    <button onclick="press('4')">4</button>
+    <button onclick="press('5')">5</button>
+    <button onclick="press('6')">6</button>
+    <button class="action" onclick="removeLine()">- LINE</button>
+
+    <button onclick="press('1')">1</button>
+    <button onclick="press('2')">2</button>
+    <button onclick="press('3')">3</button>
+    <button class="zero-btn" onclick="zeroOutActive()">0-OUT</button>
+
+    <button onclick="press('0')">0</button>
+    <button onclick="backspace()">⌫</button>
+    <button class="action" onclick="cycleLine()">NEXT ↕</button>
+    <button class="eq" onclick="compute()">=</button>
+  </div>
+</div>
+
+<script>
+  const SEALED_BOX = 25;
+  const ACTIVE_INDICES = 15;
+
+  const CIPHER_MAP = {
+    a: '4', b: '2', c: '3', d: '2', e: '3', f: '5', g: '9',
+    h: '8', i: '1', j: '1', k: '2', l: '7', m: '8', n: '5',
+    o: '0', p: '6', q: '7', r: '9', s: '3', t: '7', u: '8',
+    v: '4', w: '8', x: '6', y: '5', z: '2'
+  };
+
+  let lines = ["", ""];
+  let activeIdx = 0;
+
+  function sanitizeWord(raw, contract) {
+    let clean = raw.toLowerCase().replace(/[^a-z]/g, "");
+    if (contract) {
+      clean = clean.replace(/(.)\1+/g, "$1");
+    }
+    return clean.slice(0, ACTIVE_INDICES);
+  }
+
+  function encodeWordToActive(contract) {
+    const raw = document.getElementById("wordInput").value;
+    const clean = sanitizeWord(raw, contract);
+    if (!clean) return;
+
+    const encoded = clean.split("").map(ch => CIPHER_MAP[ch] || "0").join("");
+    lines[activeIdx] = encoded.slice(0, ACTIVE_INDICES);
+    render();
+    compute();
+  }
+
+  function selectLine(idx) {
+    activeIdx = idx;
+    render();
+  }
+
+  function cycleLine() {
+    activeIdx = (activeIdx + 1) % lines.length;
+    render();
+  }
+
+  function addLine() {
+    lines.push("");
+    activeIdx = lines.length - 1;
+    render();
+    compute();
+  }
+
+  function removeLine() {
+    if (lines.length <= 2) return;
+    lines.splice(activeIdx, 1);
+    activeIdx = Math.min(activeIdx, lines.length - 1);
+    render();
+    compute();
+  }
+
+  function press(digit) {
+    if (lines[activeIdx].length >= ACTIVE_INDICES) return;
+    lines[activeIdx] += digit;
+    render();
+    compute();
+  }
+
+  function backspace() {
+    lines[activeIdx] = lines[activeIdx].slice(0, -1);
+    render();
+    compute();
+  }
+
+  function zeroOutActive() {
+    lines[activeIdx] = "";
+    render();
+    compute();
+  }
+
+  function getSealedString(raw) {
+    const activePart = raw.slice(0, ACTIVE_INDICES).padEnd(ACTIVE_INDICES, "0");
+    const sealedPart = "0".repeat(SEALED_BOX - ACTIVE_INDICES);
+    return activePart + sealedPart;
+  }
+
+  function formatStyledDigits(str25) {
+    const active = str25.slice(0, ACTIVE_INDICES);
+    const sealed = str25.slice(ACTIVE_INDICES);
+    return `${active}<span class="sealed-pad">${sealed}</span>`;
+  }
+
+  function render() {
+    document.getElementById("lineCount").textContent = lines.length;
+    const container = document.getElementById("stackContainer");
+    container.innerHTML = "";
+
+    lines.forEach((raw, idx) => {
+      const row = document.createElement("div");
+      row.className = "row stack-row" + (idx === activeIdx ? " selected" : "");
+      row.onclick = () => selectLine(idx);
+
+      const digitsSpan = document.createElement("span");
+      digitsSpan.className = "digits";
+      digitsSpan.innerHTML = formatStyledDigits(getSealedString(raw));
+
+      const tagSpan = document.createElement("span");
+      tagSpan.className = "tag";
+      tagSpan.textContent = `L${idx + 1}`;
+
+      row.appendChild(digitsSpan);
+      row.appendChild(tagSpan);
+      container.appendChild(row);
+    });
+  }
+
+  function compute() {
+    const sealedLines = lines.map(getSealedString);
+
+    let carryStr = "";
+    let sumStr = "";
+    let diffStr = "";
+
+    for (let col = 0; col < SEALED_BOX; col++) {
+      let colSum = 0;
+      let colDiff = parseInt(sealedLines[0][col], 10);
+
+      for (let r = 0; r < sealedLines.length; r++) {
+        const d = parseInt(sealedLines[r][col], 10);
+        colSum += d;
+        if (r > 0) {
+          colDiff = Math.abs(colDiff - d);
+        }
+      }
+
+      sumStr += (colSum % 10).toString();
+      const carries = Math.floor(colSum / 10);
+      carryStr += carries > 0 ? carries.toString() : " ";
+      diffStr += colDiff.toString();
+    }
+
+    document.getElementById("carryOut").innerHTML = formatStyledDigits(carryStr);
+    document.getElementById("sumOut").innerHTML = formatStyledDigits(sumStr);
+    document.getElementById("diffOut").innerHTML = formatStyledDigits(diffStr);
+  }
+
+  render();
+  compute();
+</script>
+</body>
+</html>
