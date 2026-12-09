@@ -89,7 +89,7 @@
     }
     .pill {
       background: #18181b;
-      border: 1px solid var(--border-dim);
+      border: 1px solid #30363d;
       color: var(--accent-line);
       padding: 3px 8px;
       border-radius: 6px;
@@ -262,6 +262,17 @@
       transition: left 1.1s cubic-bezier(0.25, 1, 0.5, 1), transform 1.1s ease;
       user-select: none;
     }
+
+    /* EDUCATIONAL DISCLAIMER FOOTER */
+    .disclaimer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-dim);
+      font-size: 0.68rem;
+      line-height: 1.4;
+      color: #71717a;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -336,25 +347,24 @@
       <span class="cat-label">🧶 BALL OF STRING — CLICK OR COMPUTE TO ROLL</span>
       <span id="yarnBall">🧶</span>
     </div>
-  </div>
-</div>
 
-<script>
-  const SEALED_BOX = 25;
-  const ACTIVE_INDICES = 15;
-
-  let lines = ["", ""];
-  let activeIdx = 0;
-  let scanIdx = 0;
-  let negated = false;
-  let computed = false;
-  let yarnRight = false;
-
-  // Neuron runner trace history: { rowKey, col, op }
-  let thoughtTrail = [];
-
-  // Spotlight cursor tracking
-  const card = document.getElementById("spotlightCard");
+    <!-- EDUCATIONAL DISCLAIMER CITATION -->
+    <footer class="disclaimer">
+      Disclaimer — For Educational Use Only: This custom register & visualization tool is intended strictly for educational, experimental, and recreational demonstration purposes. It does not perform standard IEEE-754 floating-point or conventional arithmetic and should not be relied upon for financial, scientific, or production calculations. UI spotlight concept inspired by modern dark-mode web component patterns (e.g., shadcn.io).
+    </footer>
+    <script>
+const SEALED_BOX = 25;
+const ACTIVE_INDICES = 15;
+let lines = ["", ""];
+let activeIdx = 0;
+let scanIdx = 0;
+let negated = false;
+let computed = false;
+let yarnRight = false;
+// Neuron runner trace history: { rowKey, col, op }
+let thoughtTrail = [];
+// Spotlight cursor tracking
+const card = document.getElementById("spotlightCard");
 card.addEventListener("mousemove", (e) => {
 const rect = card.getBoundingClientRect();
 card.style.setProperty("--mouse-x", ${e.clientX - rect.left}px);
@@ -539,7 +549,7 @@ render();
 drawNeuronRunners();
 rollYarn();
 }
-// Draw potato-runner / vine-like neuron trace lines between recent memory nodes
+// Draw runner trace lines between recent memory nodes
 function drawNeuronRunners() {
 const wrap = document.getElementById("displayWrap");
 const canvas = document.getElementById("neuronCanvas");
