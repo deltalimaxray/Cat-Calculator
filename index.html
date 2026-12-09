@@ -1,1 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cat-Calculator — Earth, Water &amp; Sunshine Register</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
+  <div class="calc-shell">
+    <!-- COLOR ELEMENT PALETTE HEADER -->
+    <div class="palette-bar">
+      <span class="swatch-pill pill-green">LEAF #23EA57</span>
+      <span class="swatch-pill pill-orange">EMBER #FF4E00</span>
+      <span class="swatch-pill pill-water">WATER #1A88FF</span>
+      <span class="swatch-pill pill-sun">SUNSHINE #FFD30A</span>
+    </div>
+
+    <!-- 25-DIGIT SEALED REGISTER -->
+    <div class="register-box">
+      <div class="row">
+        <span class="digits num-sun" id="carryOut"></span>
+        <span class="tag">CARRY</span>
+      </div>
+      <div class="row">
+        <span class="digits num-green" id="topOut"></span>
+        <span class="tag">UPPER</span>
+      </div>
+      <div id="stackContainer"></div>
+      <div class="row">
+        <span class="digits num-orange" id="btmOut"></span>
+        <span class="tag">LOWER</span>
+      </div>
+    </div>
+
+    <!-- DIRECTIONAL STROKE & SPEED GRID -->
+    <div class="stroke-pad-wrap" id="strokePad">
+      <canvas id="strokeGridCanvas"></canvas>
+      <div class="stroke-hud">
+        <span id="dirReadout">STROKE: IDLE</span>
+        <span id="speedReadout">STATE: CALM LEAF</span>
+      </div>
+    </div>
+
+    <!-- PURE NUMERIC + DECIMAL KEYPAD (0-9 AND .) -->
+    <div class="num-grid">
+      <button onclick="press('0')">0</button>
+      <button onclick="press('1')">1</button>
+      <button onclick="press('2')">2</button>
+      <button onclick="press('3')">3</button>
+      <button onclick="press('4')">4</button>
+      <button class="dot-btn" onclick="insertDecimalPoint()">.</button>
+
+      <button onclick="press('5')">5</button>
+      <button onclick="press('6')">6</button>
+      <button onclick="press('7')">7</button>
+      <button onclick="press('8')">8</button>
+      <button onclick="press('9')">9</button>
+      <button class="dot-btn" onclick="clearActive()">CLR</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
