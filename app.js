@@ -261,5 +261,21 @@ function compute() {
 }
 
 const elementGrid = new ElementStrokeGrid("strokeGridCanvas", "strokePad");
+document.addEventListener("DOMContentLoaded", () => {
+  // Bind all keypad buttons (0-9, ., CLR) cleanly via data/text lookup
+  document.querySelectorAll(".num-grid button").forEach((btn) => {
+    const label = btn.textContent.trim();
+    btn.removeAttribute("onclick");
+
+    btn.addEventListener("click", () => {
+      if (label >= "0" && label <= "9") {
+        press(label);
+      } else if (label === ".") {
+        insertDecimalPoint();
+      } else if (label === "CLR") {
+        clearActive();
+      }
+    });
+  });
 render();
 compute();
