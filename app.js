@@ -277,6 +277,49 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   });
-// Ensure initial register & grid render once DOM is ready
+// Single unified input router for keypad clicks + physical keyboard / numpad
+function handleInput(key) {
+  if (key >= "0" && key <= "9") {
+    press(key);
+  } else if (key === "." || key === "Decimal") {
+    insertDecimalPoint();
+  } else if (key === "CLR" || key === "Escape" || key === "Delete") {
+    clearActive();
+  } else if (key === "Backspace") {
+    lines[activeIdx] = lines[activeIdx].slice(0, -1);
+    render();
+    compute();
+  } else if (key === "ArrowUp" || key === "ArrowDown") {
+    activeIdx = (activeIdx + 1) % lines.length;
+    render();
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  // 1. Treat the entire keypad container as ONE single click listener
+  const numGrid = document.querySelector(".num-grid");
+  if (numGrid) {
+    numGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      handleInput(btn.textContent.trim());
+    });
+  }
+
+  // 2. Capture physical keyboard & Numpad keys (0-9, ., Backspace, Esc, Arrows)
+  window.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    if ((e.key >= "0" && e.key <= "9") || ["Decimal", ".", "Backspace", "Delete", "Escape", "ArrowUp", "ArrowDown"].includes(e.key)) {
+      e.preventDefault();
+      handleInput(e.key);
+    }
+  });
+
+  // 3. Initialize grid and register once DOM is ready
+  const elementGrid = new ElementStrokeGrid("strokeGridCanvas", "strokePad");
+  render();
+  compute();
+});
+
 render();
 compute();
