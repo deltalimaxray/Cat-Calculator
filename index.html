@@ -2,55 +2,109 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Two's Complacent — 25-Digit Sealed Ribbon & Memory Register</title>
+  <title>Two's Complacent — Spotlight Memory Register & Neuron Trace</title>
   <style>
     * { box-sizing: border-box; }
+    :root {
+      --bg-canvas: #09090b;
+      --bg-card: #121215;
+      --border-dim: #27272a;
+      --text-main: #fafafa;
+      --text-muted: #a1a1aa;
+      --accent-plus: #10b981;
+      --accent-minus: #f43f5e;
+      --accent-scan: #f59e0b;
+      --accent-line: #38bdf8;
+    }
+
     body {
-      background: #0d1117;
-      color: #c9d1d9;
-      font-family: 'Courier New', monospace;
+      background: var(--bg-canvas);
+      background-image: radial-gradient(circle at 50% 0%, #18181b 0%, #09090b 75%);
+      color: var(--text-main);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
       margin: 0;
+      padding: 16px;
     }
-    .calc-box {
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 10px;
+
+    /* SPOTLIGHT SHELL */
+    .spotlight-card {
+      position: relative;
+      width: 660px;
+      border-radius: 14px;
+      padding: 1px;
+      background: var(--border-dim);
+      overflow: hidden;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.75);
+    }
+
+    .spotlight-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        480px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(255, 255, 255, 0.22),
+        transparent 65%
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .calc-inner {
+      position: relative;
+      z-index: 2;
+      background: var(--bg-card);
+      border-radius: 13px;
       padding: 20px;
-      width: 640px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+      overflow: hidden;
     }
+
+    .calc-inner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        380px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(255, 255, 255, 0.045),
+        transparent 70%
+      );
+      pointer-events: none;
+    }
+
+    /* TOP STATUS BAR */
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.82rem;
-      color: #8b949e;
-      border-bottom: 1px solid #21262d;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-dim);
       padding-bottom: 10px;
       margin-bottom: 12px;
     }
     .pill {
-      background: #21262d;
-      border: 1px solid #30363d;
-      color: #58a6ff;
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-weight: bold;
+      background: #18181b;
+      border: 1px solid var(--border-dim);
+      color: var(--accent-line);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
     }
     .pill.negated {
-      color: #ff7b72;
-      border-color: #ff7b72;
+      color: var(--accent-minus);
+      border-color: rgba(244, 63, 94, 0.45);
     }
 
-    /* RIBBON SCANNER DISPLAY: 2]8[5 */
+    /* RIBBON SCANNER: 2]8[5 */
     .ribbon-box {
-      background: #010409;
-      border: 1px solid #30363d;
-      border-radius: 6px;
+      background: #09090b;
+      border: 1px solid var(--border-dim);
+      border-radius: 8px;
       padding: 8px 12px;
       margin-bottom: 10px;
       display: flex;
@@ -61,69 +115,90 @@
       font-size: 1.05rem;
       letter-spacing: 1px;
       white-space: pre;
-      transition: transform 0.22s ease;
     }
-    .bracket {
-      color: #f0883e;
-      font-weight: bold;
-    }
+    .bracket { color: var(--accent-scan); font-weight: bold; }
     .focus-digit {
       color: #fff;
-      background: rgba(240, 136, 62, 0.25);
-      border-radius: 2px;
-      padding: 0 1px;
+      background: rgba(245, 158, 11, 0.25);
+      border-radius: 3px;
+      padding: 0 2px;
       font-weight: bold;
     }
-    .dim-digit { color: #6e7681; }
+    .dim-digit { color: #52525b; }
 
-    /* MAIN 25-DIGIT SEALED BOX */
-    .display {
-      background: #010409;
-      border: 2px solid #30363d;
-      border-radius: 6px;
+    /* 25-DIGIT SEALED DISPLAY + NEURON RUNNER OVERLAY */
+    .display-wrap {
+      position: relative;
+      background: #09090b;
+      border: 1px solid var(--border-dim);
+      border-radius: 8px;
       padding: 14px;
       margin-bottom: 14px;
       font-size: 1.05rem;
       letter-spacing: 2px;
       overflow: hidden;
     }
+    #neuronCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .rows-layer {
+      position: relative;
+      z-index: 2;
+    }
     .row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      min-height: 1.55em;
+      min-height: 1.6em;
       padding: 2px 4px;
-      border-radius: 4px;
-      transition: transform 0.2s ease, background 0.15s ease;
+      border-radius: 5px;
     }
     .digits {
       white-space: pre;
       font-variant-numeric: tabular-nums;
     }
-    .sealed { color: #30363d; }
+    .cell {
+      display: inline-block;
+      border-radius: 2px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .sealed { color: #3f3f46; }
     .scan-hit {
-      outline: 1px solid #f0883e;
-      background: rgba(240, 136, 62, 0.15);
-      color: #ffa657;
+      outline: 1px solid var(--accent-scan);
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+    }
+    .trail-plus {
+      background: rgba(16, 185, 129, 0.16);
+      box-shadow: 0 0 6px rgba(16, 185, 129, 0.35);
+    }
+    .trail-minus {
+      background: rgba(244, 63, 94, 0.16);
+      box-shadow: 0 0 6px rgba(244, 63, 94, 0.35);
     }
     .tag {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       letter-spacing: 0;
-      color: #484f58;
-      min-width: 72px;
+      color: #71717a;
+      min-width: 74px;
       text-align: right;
     }
-    .carry-row { color: #f0883e; font-size: 0.9rem; }
-    .top-op-row { color: #3fb950; font-weight: bold; }
-    .btm-op-row { color: #ff7b72; font-weight: bold; }
-    .stack-row { color: #58a6ff; cursor: pointer; }
+    .carry-row { color: var(--accent-scan); font-size: 0.88rem; }
+    .top-op-row { color: var(--accent-plus); font-weight: bold; }
+    .btm-op-row { color: var(--accent-minus); font-weight: bold; }
+    .stack-row { color: var(--accent-line); cursor: pointer; }
     .stack-row.selected {
-      background: rgba(88, 166, 255, 0.12);
-      outline: 1px solid #58a6ff;
+      background: rgba(56, 189, 248, 0.1);
+      outline: 1px solid rgba(56, 189, 248, 0.5);
     }
     .sandwich {
-      border-top: 1px solid #30363d;
-      border-bottom: 1px solid #30363d;
+      border-top: 1px solid var(--border-dim);
+      border-bottom: 1px solid var(--border-dim);
       margin: 6px 0;
       padding: 4px 0;
     }
@@ -135,29 +210,38 @@
       gap: 8px;
     }
     button {
-      background: #21262d;
-      color: #c9d1d9;
-      border: 1px solid #30363d;
+      background: #18181b;
+      color: var(--text-main);
+      border: 1px solid var(--border-dim);
       padding: 11px 6px;
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       font-family: inherit;
-      border-radius: 6px;
+      border-radius: 7px;
       cursor: pointer;
-      transition: background 0.12s;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
     }
-    button:hover { background: #30363d; }
-    .op-btn { color: #79c0ff; font-weight: bold; }
-    .sqrt-btn { color: #d2a8ff; font-weight: bold; }
-    .nav-btn { color: #ffa657; }
-    .eq-btn { background: #238636; color: #fff; border-color: #2ea043; font-weight: bold; }
-    .eq-btn:hover { background: #2ea043; }
+    button:hover {
+      background: #27272a;
+      border-color: #3f3f46;
+    }
+    button:active { transform: scale(0.98); }
+    .op-btn { color: var(--accent-line); font-weight: 600; }
+    .sqrt-btn { color: #c084fc; font-weight: 600; }
+    .nav-btn { color: #fbbf24; }
+    .eq-btn {
+      background: #10b981;
+      color: #09090b;
+      border-color: #34d399;
+      font-weight: bold;
+    }
+    .eq-btn:hover { background: #34d399; }
 
     /* BALL OF STRING TRACK */
     .cat-stage {
       margin-top: 14px;
-      background: #010409;
-      border: 1px dashed #30363d;
-      border-radius: 6px;
+      background: #09090b;
+      border: 1px dashed var(--border-dim);
+      border-radius: 8px;
       height: 44px;
       position: relative;
       overflow: hidden;
@@ -168,7 +252,7 @@
     }
     .cat-label {
       font-size: 0.72rem;
-      color: #484f58;
+      color: #71717a;
       user-select: none;
     }
     #yarnBall {
@@ -182,71 +266,76 @@
 </head>
 <body>
 
-<div class="calc-box">
-  <div class="top-bar">
-    <div>BOX: <span class="pill">25 SEALED</span> &nbsp; INDICES: <span class="pill">15 ACTIVE</span></div>
-    <div>MODE: <span class="pill" id="polarityBadge">+ / - NORMAL</span></div>
-  </div>
-
-  <!-- RIBBON SCANNER: 2]8[5 -->
-  <div class="ribbon-box">
-    <div class="ribbon-stream" id="ribbonView"></div>
-    <span class="tag">SCAN IDX <span id="scanIdxLabel">0</span></span>
-  </div>
-
-  <!-- 25-DIGIT SEALED DISPLAY -->
-  <div class="display">
-    <div class="row carry-row">
-      <span class="digits" id="carryOut"></span>
-      <span class="tag">CARRY</span>
-    </div>
-    <div class="row top-op-row">
-      <span class="digits" id="topOut"></span>
-      <span class="tag" id="topTag">(+) TOP</span>
+<div class="spotlight-card" id="spotlightCard">
+  <div class="calc-inner">
+    <div class="top-bar">
+      <div>BOX: <span class="pill">25 SEALED</span> &nbsp; INDICES: <span class="pill">15 ACTIVE</span></div>
+      <div>TRACE: <span class="pill" id="polarityBadge">+ / - NORMAL</span></div>
     </div>
 
-    <div class="sandwich" id="stackContainer"></div>
-
-    <div class="row btm-op-row">
-      <span class="digits" id="btmOut"></span>
-      <span class="tag" id="btmTag">(-) BTM</span>
+    <!-- RIBBON SCANNER: 2]8[5 -->
+    <div class="ribbon-box">
+      <div class="ribbon-stream" id="ribbonView"></div>
+      <span class="tag">SCAN IDX <span id="scanIdxLabel">00</span></span>
     </div>
-  </div>
 
-  <!-- KEYPAD -->
-  <div class="grid">
-    <button onclick="press('7')">7</button>
-    <button onclick="press('8')">8</button>
-    <button onclick="press('9')">9</button>
-    <button class="sqrt-btn" onclick="applyWholeSqrt()">√ INT</button>
-    <button class="op-btn" onclick="addLine()">+ LINE</button>
+    <!-- 25-DIGIT SEALED DISPLAY + NEURON RUNNER TRACE -->
+    <div class="display-wrap" id="displayWrap">
+      <canvas id="neuronCanvas"></canvas>
+      <div class="rows-layer">
+        <div class="row carry-row">
+          <span class="digits" id="carryOut"></span>
+          <span class="tag">CARRY</span>
+        </div>
+        <div class="row top-op-row">
+          <span class="digits" id="topOut"></span>
+          <span class="tag" id="topTag">(+) TOP</span>
+        </div>
 
-    <button onclick="press('4')">4</button>
-    <button onclick="press('5')">5</button>
-    <button onclick="press('6')">6</button>
-    <button class="op-btn" onclick="toggleNegate()">+ ↔ -</button>
-    <button class="op-btn" onclick="removeLine()">- LINE</button>
+        <div class="sandwich" id="stackContainer"></div>
 
-    <button onclick="press('1')">1</button>
-    <button onclick="press('2')">2</button>
-    <button onclick="press('3')">3</button>
-    <button class="nav-btn" onclick="shiftRibbon(-1)">◀ SCAN</button>
-    <button class="nav-btn" onclick="shiftRibbon(1)">SCAN ▶</button>
+        <div class="row btm-op-row">
+          <span class="digits" id="btmOut"></span>
+          <span class="tag" id="btmTag">(-) BTM</span>
+        </div>
+      </div>
+    </div>
 
-    <button onclick="press('0')">0</button>
-    <button onclick="backspace()">⌫</button>
-    <button onclick="zeroActive()">0-OUT</button>
-    <button class="nav-btn" onclick="shiftVertical(-1)">▲ UP</button>
-    <button class="nav-btn" onclick="shiftVertical(1)">▼ DWN</button>
+    <!-- KEYPAD -->
+    <div class="grid">
+      <button onclick="press('7')">7</button>
+      <button onclick="press('8')">8</button>
+      <button onclick="press('9')">9</button>
+      <button class="sqrt-btn" onclick="applyWholeSqrt()">√ INT</button>
+      <button class="op-btn" onclick="addLine()">+ LINE</button>
 
-    <button class="op-btn" style="grid-column: span 2;" onclick="cycleLine()">SELECT LINE ↕</button>
-    <button class="eq-btn" style="grid-column: span 3;" onclick="compute()">= COMPUTE</button>
-  </div>
+      <button onclick="press('4')">4</button>
+      <button onclick="press('5')">5</button>
+      <button onclick="press('6')">6</button>
+      <button class="op-btn" onclick="toggleNegate()">+ ↔ -</button>
+      <button class="op-btn" onclick="removeLine()">- LINE</button>
 
-  <!-- BALL OF STRING FOR KING ZEUS I -->
-  <div class="cat-stage" onclick="rollYarn()" title="Click to roll ball of string">
-    <span class="cat-label">🧶 BALL OF STRING — CLICK OR COMPUTE TO ROLL</span>
-    <span id="yarnBall">🧶</span>
+      <button onclick="press('1')">1</button>
+      <button onclick="press('2')">2</button>
+      <button onclick="press('3')">3</button>
+      <button class="nav-btn" onclick="shiftRibbon(-1)">◀ SCAN</button>
+      <button class="nav-btn" onclick="shiftRibbon(1)">SCAN ▶</button>
+
+      <button onclick="press('0')">0</button>
+      <button onclick="backspace()">⌫</button>
+      <button onclick="zeroActive()">0-OUT</button>
+      <button class="nav-btn" onclick="shiftVertical(-1)">▲ UP</button>
+      <button class="nav-btn" onclick="shiftVertical(1)">▼ DWN</button>
+
+      <button class="op-btn" style="grid-column: span 2;" onclick="cycleLine()">SELECT LINE ↕</button>
+      <button class="eq-btn" style="grid-column: span 3;" onclick="compute()">= COMPUTE</button>
+    </div>
+
+    <!-- BALL OF STRING TRACK -->
+    <div class="cat-stage" onclick="rollYarn()" title="Click to roll ball of string">
+      <span class="cat-label">🧶 BALL OF STRING — CLICK OR COMPUTE TO ROLL</span>
+      <span id="yarnBall">🧶</span>
+    </div>
   </div>
 </div>
 
@@ -261,131 +350,143 @@
   let computed = false;
   let yarnRight = false;
 
-  function selectLine(idx) {
-    activeIdx = idx;
-    render();
-  }
+  // Neuron runner trace history: { rowKey, col, op }
+  let thoughtTrail = [];
 
-  function cycleLine() {
-    activeIdx = (activeIdx + 1) % lines.length;
-    render();
-  }
-
-  function addLine() {
-    lines.push("");
-    activeIdx = lines.length - 1;
-    render();
-    compute();
-  }
-
-  function removeLine() {
-    if (lines.length <= 2) return;
-    lines.splice(activeIdx, 1);
-    activeIdx = Math.min(activeIdx, lines.length - 1);
-    render();
-    compute();
-  }
-
-  function press(d) {
-    if (lines[activeIdx].length >= ACTIVE_INDICES) return;
-    lines[activeIdx] += d;
-    render();
-    compute();
-  }
-
-  function backspace() {
-    lines[activeIdx] = lines[activeIdx].slice(0, -1);
-    render();
-    compute();
-  }
-
-  function zeroActive() {
-    lines[activeIdx] = "";
-    render();
-    compute();
-  }
-
-  // √ switch to any whole number, wiping any non-whole decimal remainder
-  function applyWholeSqrt() {
-    const raw = lines[activeIdx] || "0";
-    const num = BigInt(raw);
-    if (num <= 1n) {
-      lines[activeIdx] = num.toString();
-    } else {
-      // Integer square root (Newton's method) — strictly wipes decimal remainder
-      let x = num;
-      let y = (x + 1n) / 2n;
-      while (y < x) {
-        x = y;
-        y = (x + num / x) / 2n;
-      }
-      lines[activeIdx] = x.toString().slice(0, ACTIVE_INDICES);
-    }
-    render();
-    compute();
-  }
-
-  // Shift ribbon scanner left or right across the 25-digit memory register
-  function shiftRibbon(dir) {
-    scanIdx = (scanIdx + dir + SEALED_BOX) % SEALED_BOX;
-    render();
-    compute();
-  }
-
-  // Shift vertically up/down after compute & negate + / - operators
-  function shiftVertical(dir) {
-    if (!computed) compute();
-    if (dir < 0) {
-      const first = lines.shift();
-      lines.push(first);
-      activeIdx = (activeIdx - 1 + lines.length) % lines.length;
-    } else {
-      const last = lines.pop();
-      lines.unshift(last);
-      activeIdx = (activeIdx + 1) % lines.length;
-    }
-    toggleNegate();
-  }
-
-  function toggleNegate() {
-    negated = !negated;
-    const badge = document.getElementById("polarityBadge");
-    badge.textContent = negated ? "- / + NEGATED" : "+ / - NORMAL";
-    badge.classList.toggle("negated", negated);
-    document.getElementById("topTag").textContent = negated ? "(-) TOP" : "(+) TOP";
-    document.getElementById("btmTag").textContent = negated ? "(+) BTM" : "(-) BTM";
-    compute();
-  }
-
-  function getSealedString(raw) {
-    const active = raw.slice(0, ACTIVE_INDICES).padEnd(ACTIVE_INDICES, "0");
-    const pad = "0".repeat(SEALED_BOX - ACTIVE_INDICES);
-    return active + pad;
-  }
-
-  function formatRowHTML(str25) {
-    let html = "";
-    for (let i = 0; i < SEALED_BOX; i++) {
-      const ch = str25[i];
+  // Spotlight cursor tracking
+  const card = document.getElementById("spotlightCard");
+card.addEventListener("mousemove", (e) => {
+const rect = card.getBoundingClientRect();
+card.style.setProperty("--mouse-x", ${e.clientX - rect.left}px);
+card.style.setProperty("--mouse-y", ${e.clientY - rect.top}px);
+});
+function recordThought(rowKey, col, op) {
+thoughtTrail.push({ rowKey, col, op });
+if (thoughtTrail.length > 10) thoughtTrail.shift();
+}
+function selectLine(idx) {
+activeIdx = idx;
+recordThought(stack-${idx}, scanIdx, negated ? "-" : "+");
+render();
+drawNeuronRunners();
+}
+function cycleLine() {
+activeIdx = (activeIdx + 1) % lines.length;
+recordThought(stack-${activeIdx}, scanIdx, negated ? "-" : "+");
+render();
+drawNeuronRunners();
+}
+function addLine() {
+lines.push("");
+activeIdx = lines.length - 1;
+render();
+compute();
+}
+function removeLine() {
+if (lines.length <= 2) return;
+lines.splice(activeIdx, 1);
+activeIdx = Math.min(activeIdx, lines.length - 1);
+render();
+compute();
+}
+function press(d) {
+if (lines[activeIdx].length >= ACTIVE_INDICES) return;
+const col = lines[activeIdx].length;
+lines[activeIdx] += d;
+scanIdx = col;
+recordThought(stack-${activeIdx}, col, negated ? "-" : "+");
+render();
+compute();
+}
+function backspace() {
+lines[activeIdx] = lines[activeIdx].slice(0, -1);
+render();
+compute();
+}
+function zeroActive() {
+lines[activeIdx] = "";
+thoughtTrail = [];
+render();
+compute();
+}
+// Whole-number square root (wipes any non-whole decimal remainder)
+function applyWholeSqrt() {
+const raw = lines[activeIdx] || "0";
+const num = BigInt(raw);
+if (num <= 1n) {
+lines[activeIdx] = num.toString();
+} else {
+let x = num;
+let y = (x + 1n) / 2n;
+while (y < x) {
+x = y;
+y = (x + num / x) / 2n;
+}
+lines[activeIdx] = x.toString().slice(0, ACTIVE_INDICES);
+}
+recordThought(stack-${activeIdx}, scanIdx, negated ? "-" : "+");
+render();
+compute();
+}
+// Shift ribbon scanner left or right across the 25-digit memory register
+function shiftRibbon(dir) {
+scanIdx = (scanIdx + dir + SEALED_BOX) % SEALED_BOX;
+recordThought(stack-${activeIdx}, scanIdx, negated ? "-" : "+");
+render();
+compute();
+}
+// Vertical ticker shift & operator negation
+function shiftVertical(dir) {
+if (!computed) compute();
+if (dir < 0) {
+const first = lines.shift();
+lines.push(first);
+activeIdx = (activeIdx - 1 + lines.length) % lines.length;
+} else {
+const last = lines.pop();
+lines.unshift(last);
+activeIdx = (activeIdx + 1) % lines.length;
+}
+toggleNegate();
+}
+function toggleNegate() {
+negated = !negated;
+const badge = document.getElementById("polarityBadge");
+badge.textContent = negated ? "- / + NEGATED" : "+ / - NORMAL";
+badge.classList.toggle("negated", negated);
+document.getElementById("topTag").textContent = negated ? "(-) TOP" : "(+) TOP";
+document.getElementById("btmTag").textContent = negated ? "(+) BTM" : "(-) BTM";
+recordThought(negated ? "btm" : "top", scanIdx, negated ? "-" : "+");
+compute();
+}
+function getSealedString(raw) {
+const active = raw.slice(0, ACTIVE_INDICES).padEnd(ACTIVE_INDICES, "0");
+const pad = "0".repeat(SEALED_BOX - ACTIVE_INDICES);
+return active + pad;
+}
+function formatRowHTML(str25, rowKey) {
+let html = "";
+for (let i = 0; i < SEALED_BOX; i++) {
+const ch = str25[i];
 const isSealed = i >= ACTIVE_INDICES;
 const isScan = i === scanIdx;
-let cls = isSealed ? "sealed" : "";
+const hit = thoughtTrail.find(t => t.rowKey === rowKey && t.col === i);
+let cls = "cell";
+if (isSealed) cls += " sealed";
 if (isScan) cls += " scan-hit";
-html += cls ? <span class="${cls.trim()}">${ch}</span> : ch;
+if (hit) cls += hit.op === "+" ? " trail-plus" : " trail-minus";
+html += <span class="${cls}" data-row="${rowKey}" data-col="${i}">${ch}</span>;
 }
 return html;
 }
 function updateRibbon(activeStr25) {
 const prevIdx = (scanIdx - 1 + SEALED_BOX) % SEALED_BOX;
 const nextIdx = (scanIdx + 1) % SEALED_BOX;
-const leftNeighbor = activeStr25[prevIdx];
-const centerDigit = activeStr25[scanIdx];
-const rightNeighbor = activeStr25[nextIdx];
 document.getElementById("scanIdxLabel").textContent = scanIdx.toString().padStart(2, "0");
 document.getElementById("ribbonView").innerHTML =
-<span class="dim-digit">···</span>${leftNeighbor} +
-<span class="bracket">]</span><span class="focus-digit">${centerDigit}</span><span class="bracket">[</span> +
-${rightNeighbor}<span class="dim-digit">···</span>;
+<span class="dim-digit">···</span>${activeStr25[prevIdx]} +
+<span class="bracket">]</span><span class="focus-digit">${activeStr25[scanIdx]}</span><span class="bracket">[</span> +
+${activeStr25[nextIdx]}<span class="dim-digit">···</span>;
 }
 function render() {
 const container = document.getElementById("stackContainer");
@@ -398,7 +499,7 @@ const sealedStr = getSealedString(raw);
 if (idx === activeIdx) updateRibbon(sealedStr);
 const digitsSpan = document.createElement("span");
 digitsSpan.className = "digits";
-digitsSpan.innerHTML = formatRowHTML(sealedStr);
+digitsSpan.innerHTML = formatRowHTML(sealedStr, stack-${idx});
 const tagSpan = document.createElement("span");
 tagSpan.className = "tag";
 tagSpan.textContent = L${idx + 1};
@@ -428,13 +529,56 @@ const carries = Math.floor(colSum / 10);
 carryStr += carries > 0 ? carries.toString() : " ";
 diffStr += colDiff.toString();
 }
-// When negated, + and - fluctuate inverted (top becomes diff, bottom becomes sum)
 const topResult = negated ? diffStr : sumStr;
 const btmResult = negated ? sumStr : diffStr;
-document.getElementById("carryOut").innerHTML = formatRowHTML(carryStr);
-document.getElementById("topOut").innerHTML = formatRowHTML(topResult);
-document.getElementById("btmOut").innerHTML = formatRowHTML(btmResult);
+recordThought(negated ? "btm" : "top", scanIdx, negated ? "-" : "+");
+document.getElementById("carryOut").innerHTML = formatRowHTML(carryStr, "carry");
+document.getElementById("topOut").innerHTML = formatRowHTML(topResult, "top");
+document.getElementById("btmOut").innerHTML = formatRowHTML(btmResult, "btm");
+render();
+drawNeuronRunners();
 rollYarn();
+}
+// Draw potato-runner / vine-like neuron trace lines between recent memory nodes
+function drawNeuronRunners() {
+const wrap = document.getElementById("displayWrap");
+const canvas = document.getElementById("neuronCanvas");
+const rect = wrap.getBoundingClientRect();
+canvas.width = rect.width;
+canvas.height = rect.height;
+const ctx = canvas.getContext("2d");
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+if (thoughtTrail.length < 2) return;
+const points = [];
+for (const step of thoughtTrail) {
+const el = wrap.querySelector(.cell[data-row="${step.rowKey}"][data-col="${step.col}"]);
+if (el) {
+const r = el.getBoundingClientRect();
+points.push({
+x: r.left - rect.left + r.width / 2,
+y: r.top - rect.top + r.height / 2,
+op: step.op
+});
+}
+}
+for (let i = 1; i < points.length; i++) {
+const p1 = points[i - 1];
+const p2 = points[i];
+const alpha = (i / points.length) * 0.75;
+ctx.beginPath();
+ctx.moveTo(p1.x, p1.y);
+const midX = (p1.x + p2.x) / 2;
+ctx.quadraticCurveTo(midX, p1.y, p2.x, p2.y);
+ctx.strokeStyle = p2.op === "+"
+? rgba(16, 185, 129, ${alpha})
+: rgba(244, 63, 94, ${alpha});
+ctx.lineWidth = 1.6;
+ctx.stroke();
+ctx.beginPath();
+ctx.arc(p2.x, p2.y, 2.5, 0, Math.PI * 2);
+ctx.fillStyle = p2.op === "+" ? "#34d399" : "#fb7185";
+ctx.fill();
+}
 }
 function rollYarn() {
 const ball = document.getElementById("yarnBall");
@@ -442,6 +586,7 @@ yarnRight = !yarnRight;
 ball.style.left = yarnRight ? "calc(100% - 44px)" : "16px";
 ball.style.transform = yarnRight ? "rotate(720deg)" : "rotate(0deg)";
 }
+window.addEventListener("resize", drawNeuronRunners);
 render();
 compute();
 </script>
