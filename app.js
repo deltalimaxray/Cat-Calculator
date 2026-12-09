@@ -277,5 +277,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   });
+// Ensure initial register & grid render once DOM is ready
 render();
 compute();
