@@ -1,0 +1,158 @@
+* { box-sizing: border-box; }
+:root {
+  --bg-black: #000000;
+
+  /* Green Pair */
+  --green-bright: #23EA57;
+  --green-dark: #191F1B;
+
+  /* Orange Pair */
+  --orange-bright: #FF4E00;
+  --orange-dark: #591B00;
+
+  /* Water Blue Pair */
+  --water-bright: #1A88FF;
+  --water-dark: #093059;
+
+  /* Sunshine Yellow & White Pairs */
+  --sun-yellow: #FFD30A;
+  --sun-amber-dark: #665404;
+  --sun-white: #FFFFFF;
+  --sun-mint-white: #DCEDE5;
+}
+
+body {
+  background-color: var(--bg-black);
+  color: var(--green-bright);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+  padding: 28px;
+}
+
+.calc-shell {
+  width: 680px;
+  background: var(--bg-black);
+  border: 1px solid var(--green-dark);
+  border-radius: 14px;
+  padding: 24px;
+}
+
+/* ELEMENT LEGEND PILLS */
+.palette-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  font-size: 0.72rem;
+}
+.swatch-pill {
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
+.pill-green  { background: var(--green-dark); color: var(--green-bright); border: 1px solid var(--green-bright); }
+.pill-orange { background: var(--orange-dark); color: var(--orange-bright); border: 1px solid var(--orange-bright); }
+.pill-water  { background: var(--water-dark); color: var(--water-bright); border: 1px solid var(--water-bright); }
+.pill-sun    { background: var(--sun-amber-dark); color: var(--sun-yellow); border: 1px solid var(--sun-yellow); }
+
+/* 25-DIGIT SEALED REGISTER */
+.register-box {
+  background: var(--bg-black);
+  border: 1px solid var(--green-dark);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 16px;
+  letter-spacing: 2.5px;
+  font-size: 1.05rem;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 1.65em;
+  padding: 3px 6px;
+  border-radius: 5px;
+  margin-bottom: 2px;
+}
+.row-active-line {
+  background: var(--green-dark);
+  border-left: 3px solid var(--green-bright);
+}
+.digits { white-space: pre; font-variant-numeric: tabular-nums; }
+.num-green  { color: var(--green-bright); font-weight: bold; }
+.num-orange { color: var(--orange-bright); font-weight: bold; }
+.num-sun    { color: var(--sun-yellow); font-weight: bold; }
+.num-water  { color: var(--water-bright); font-weight: bold; }
+.sealed     { color: var(--green-dark); }
+.decimal-pt { color: var(--sun-white); background: var(--orange-dark); padding: 0 2px; border-radius: 2px; font-weight: bold; }
+.tag        { font-size: 0.7rem; letter-spacing: 0; color: var(--sun-mint-white); opacity: 0.75; }
+
+/* DIRECTIONAL STROKE & SPEED GRID */
+.stroke-pad-wrap {
+  position: relative;
+  background: var(--bg-black);
+  border: 1px solid var(--water-dark);
+  border-radius: 10px;
+  height: 220px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  touch-action: none;
+  cursor: crosshair;
+}
+#strokeGridCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.stroke-hud {
+  position: absolute;
+  bottom: 8px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--sun-mint-white);
+  pointer-events: none;
+}
+
+/* NUMERIC & DECIMAL KEYPAD (0-9 + .) */
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+button {
+  background: var(--green-dark);
+  color: var(--green-bright);
+  border: 1px solid #26332b;
+  padding: 11px 6px;
+  font-size: 1rem;
+  font-family: inherit;
+  font-weight: bold;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: transform 0.08s ease, background-color 0.15s ease;
+}
+button:hover {
+  background: var(--water-dark);
+  color: var(--sun-white);
+  border-color: var(--water-bright);
+}
+button:active { transform: scale(0.97); }
+button.dot-btn {
+  background: var(--orange-dark);
+  color: var(--orange-bright);
+  border-color: #7a2600;
+}
+button.dot-btn:hover {
+  background: var(--sun-amber-dark);
+  color: var(--sun-yellow);
+  border-color: var(--sun-yellow);
+}
